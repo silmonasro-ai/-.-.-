@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>德莱尔 ❤ 凌九渊 | 狼王与魔龙的共生之契</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* 避免拖动文字影响点击感 */
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0a0c1a 0%, #141b2b 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Quicksand', system-ui, -apple-system, 'Poppins', 'Montserrat', sans-serif;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        /* 主卡片 */
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(20, 25, 40, 0.55);
+            backdrop-filter: blur(3px);
+            border-radius: 3rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(90, 150, 200, 0.2);
+            padding: 1.2rem;
+            transition: all 0.2s ease;
+        }
+
+        /* 画布互动区 */
+        .canvas-area {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 2.5rem;
+            padding: 1rem;
+            backdrop-filter: blur(4px);
+            box-shadow: inset 0 1px 3px rgba(255,255,255,0.05), 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: radial-gradient(ellipse at 30% 40%, #17212e, #0a0e18);
+            border-radius: 2rem;
+            cursor: pointer;
+            margin: 0 auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+        canvas:active {
+            transform: scale(0.99);
+        }
+
+        /* 角色名牌区 */
+        .characters-tag {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin: 1rem 1.5rem 0.5rem 1.5rem;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .name-card {
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+            border-radius: 100px;
+            padding: 0.3rem 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,240,0.15);
+        }
+        .wolf-name {
+            color: #9ac8ff;
+            text-shadow: 0 0 4px #2c6eff;
+        }
+        .demon-name {
+            color: #ff7b7b;
+            text-shadow: 0 0 4px #c04242;
+        }
+        .name-card span:first-child {
+            font-size: 1.3rem;
+        }
+        .interact-hint {
+            background: rgba(0,0,0,0.55);
+            border-radius: 60px;
+            padding: 0.3rem 1rem;
+            font-size: 0.8rem;
+            color: #ccddee;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .interact-hint i {
+            font-style: normal;
+            font-size: 1rem;
+            animation: bounce 1.2s infinite;
+        }
+        @keyframes bounce {
+            0%,100%{ transform: translateY(0);}
+            50%{ transform: translateY(-3px);}
+        }
+        /* 气泡文案栏 */
+        .bubble-panel {
+            background: rgba(0,0,0,0.5);
+            border-radius: 2rem;
+            margin: 1rem 1rem 0.5rem 1rem;
+            padding: 0.7rem 1rem;
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #f2e9c7;
+            min-height: 68px;
+            backdrop-filter: blur(8px);
+            border-left: 4px solid #e07c5c;
+            border-right: 4px solid #3c6e8f;
+        }
+        .quote-text {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .quote-text .quote-icon {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+        /* 小装饰 */
+        .footer-note {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #7c8aa0;
+            margin-top: 0.8rem;
+            letter-spacing: 1px;
+        }
+        @media (max-width: 640px) {
+            .container { padding: 0.8rem; }
+            .name-card span:first-child { font-size: 1rem; }
+            .bubble-panel { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="canvas-area">
+        <canvas id="petCanvas" width="900" height="500" style="width:100%; height:auto; max-width:900px; aspect-ratio:900/500"></canvas>
+    </div>
+    <div class="characters-tag">
+        <div class="name-card wolf-name">
+            <span> 德莱尔</span>
+            <span style="font-size:0.8rem;">✦ 狼王 · 呆萌守护者</span>
+        </div>
+        <div class="interact-hint">
+            <i>✨</i> 点击画布 · 看他们撒糖 <i>🥺❤️</i>
+        </div>
+        <div class="name-card demon-name">
+            <span> 凌九渊</span>
+            <span style="font-size:0.8rem;">♢ 傲娇魔龙 · 口是心非</span>
+        </div>
+    </div>
+    <div class="bubble-panel" id="speechBubble">
+        <div class="quote-text">
+            <span class="quote-icon"></span>
+            <span id="dialogueText">点击画面，看看德莱尔和凌九渊的甜蜜互动~</span>
+        </div>
+    </div>
+    <div class="footer-note">
+         狼耳轻颤 · 龙尾缠绕 | 原始野性与现代温柔的反差共生 
+    </div>
+</div>
+
+<script>
+    (function(){
+        // ---------- 角色设定 ----------
+        // 德莱尔 (黑狼)   凌九渊 (魔龙/恶魔角龙)
+        const canvas = document.getElementById('petCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 画布尺寸固定 900x500
+        canvas.width = 900;
+        canvas.height = 500;
+        
+        // 互动状态
+        let mouseX = 450, mouseY = 250;   // 默认中心注视
+        let showBubble = false;
+        let currentLine = "";
+        let bubbleTimer = null;
+        
+        // 动态动画因子
+        let frame = 0;
+        let wolfTailAngle = 0;
+        let demonTailAngle = 0;
+        let wolfEarTwitch = 0;
+        let demonWingGlow = 0;
+        let heartParticles = [];   // 爱心特效数组
+        let lastClickTime = 0;
+        
+        // 预置对话库 (体现cp互动/傲娇与呆萌)
+        const dialogues = [
+            " 德莱尔: 九渊… 你的尾巴又偷偷缠过来了。",
+            " 凌九渊: 啧，只是那边太挤了，谁想碰你毛茸茸的尾巴。",
+            " 德莱尔: 今天的奶茶要加双倍珍珠… (小声) 想和九渊分享。",
+            " 凌九渊: 哼，这种甜腻的东西也就你喜欢… (默默把茉莉奶绿推过去)",
+            " 德莱尔: 你的眼睛在月光下好漂亮… 像红宝石。",
+            " 凌九渊: 少、少来这套！…别以为夸我我就会... (耳尖泛红)",
+            " 凌九渊: 喂，耳朵给我摸一下，就一下。",
+            " 德莱尔: (乖乖低头) 只、只可以一下哦……",
+            " 凌九渊: 小狼崽，今天有没有被欺负？",
+            " 德莱尔: 有九渊在，没有人敢。  (嘴角浅浅一笑)",
+            " 尾巴悄悄勾在了一起，谁也没有先松开 ",
+            " 德莱尔: 九渊，想吃你买的草莓蛋糕……",
+            " 凌九渊: …真拿你没办法，放学带你去。 (别过脸)",
+            " 凌九渊: 抱一下？不抱算了。",
+            " 德莱尔: (立刻扑进怀里) 要抱抱。"
+        ];
+        
+        // 随机获取对话
+        function getRandomDialogue() {
+            return dialogues[Math.floor(Math.random() * dialogues.length)];
+        }
+        
+        // 显示气泡
+        function showRandomDialogue() {
+            const newText = getRandomDialogue();
+            currentLine = newText;
+            const bubbleDiv = document.getElementById('dialogueText');
+            if(bubbleDiv) bubbleDiv.innerText = newText;
+            if(bubbleTimer) clearTimeout(bubbleTimer);
+            // 不过一直保留最新消息，不清空也可以，但有自动刷新效果可留自然
+        }
+        
+        // 爱心粒子效果
+        function addHeartParticle(x, y) {
+            for(let i=0;i<6;i++) {
+                heartParticles.push({
+                    x: x + (Math.random() - 0.5) * 25,
+                    y: y + (Math.random() - 0.5) * 20,
+                    size: Math.random() * 6 + 4,
+                    alpha: 1,
+                    vx: (Math.random() - 0.5) * 1.2,
+                    vy: Math.random() * -1.5 - 0.8,
+                    life: 1
+                });
+            }
+        }
+        
+        // 更新粒子
+        function updateParticles() {
+            for(let i=0; i<heartParticles.length; i++) {
+                let p = heartParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.02;
+                p.alpha = p.life;
+                if(p.life <= 0 || p.y < -20) {
+                    heartParticles.splice(i,1);
+                    i--;
+                }
+            }
+        }
+        
+        // 绘制爱心
+        function drawHeart(ctx, x, y, size, alpha) {
+            ctx.save();
+            ctx.shadowBlur = 0;
+            ctx.beginPath();
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(x, y + topCurveHeight);
+            ctx.bezierCurveTo(x, y, x - size/2, y, x - size/2, y + topCurveHeight);
+            ctx.bezierCurveTo(x - size/2, y + (size*0.5), x, y + size, x, y + size);
+            ctx.bezierCurveTo(x, y + size, x + size/2, y + (size*0.5), x + size/2, y + topCurveHeight);
+            ctx.bezierCurveTo(x + size/2, y, x, y, x, y + topCurveHeight);
+            ctx.fillStyle = `rgba(255, 120, 160, ${alpha*0.85})`;
+            ctx.fill();
+            ctx.fillStyle = `rgba(255, 80, 120, ${alpha*0.7})`;
+            ctx.fill();
+            ctx.restore();
+        }
+        
+        // ---- 角色绘制函数 德莱尔 Q狼 ----
+        function drawWolf(x, y, eyeOffsetX, eyeOffsetY, tailWave, earMove) {
+            ctx.save();
+            // 身体（圆润）
+            ctx.shadowBlur = 0;
+            ctx.beginPath();
+            ctx.ellipse(x, y+8, 42, 48, 0, 0, Math.PI*2);
+            ctx.fillStyle = "#2b2b2f";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(x-5, y+20, 18, 20, 0, 0, Math.PI*2);
+            ctx.fillStyle = "#1f1f24";
+            ctx.fill();
+            // 头部
+            ctx.beginPath();
+            ctx.ellipse(x, y-12, 38, 42, 0, 0, Math.PI*2);
+            ctx.fillStyle = "#2f2e34";
+            ctx.fill();
+            // 狼耳朵
+            ctx.fillStyle = "#242226";
+            // 左耳 (带耳挂装饰)
+            ctx.beginPath();
+            ctx.moveTo(x-28, y-40);
+            ctx.lineTo(x-12, y-52);
+            ctx.lineTo(x-8, y-38);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(x+28, y-40);
+            ctx.lineTo(x+12, y-52);
+            ctx.lineTo(x+8, y-38);
+            ctx.fill();
+            // 耳内绒毛
+            ctx.fillStyle = "#4a3a3c";
+            ctx.beginPath();
+            ctx.moveTo(x-24, y-42);
+            ctx.lineTo(x-14, y-49);
+            ctx.lineTo(x-12, y-40);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(x+24, y-42);
+            ctx.lineTo(x+14, y-49);
+            ctx.lineTo(x+12, y-40);
+            ctx.fill();
+            // 耳挂 (克莱因蓝菱形)
+            ctx.fillStyle = "#2a6eff";
+            ctx.shadowBlur = 3;
+            ctx.shadowColor = "#00a6ff";
+            ctx.beginPath();
+            ctx.moveTo(x-30, y-46);
+            ctx.lineTo(x-26, y-50);
+            ctx.lineTo(x-22, y-46);
+            ctx.lineTo(x-26, y-42);
+            ctx.fill();
+            ctx.fillStyle = "#7bc5ff";
+            ctx.beginPath();
+            ctx.moveTo(x-27, y-45);
+            ctx.lineTo(x-25, y-47);
+            ctx.lineTo(x-23, y-45);
+            ctx.lineTo(x-25, y-43);
+            ctx.fill();
+            // 眼睛克莱因蓝
+            ctx.shadowBlur = 0;
+            // 眼球跟随鼠标，限制偏移
+            let lookX = (eyeOffsetX - x) * 0.08;
+            let lookY = (eyeOffsetY - (y-12)) * 0.08;
+            lookX = Math.min(7, Math.max(-7, lookX));
+            lookY = Math.min(6, Math.max(-6, lookY));
+            // 左眼
+            ctx.beginPath();
+            ctx.ellipse(x-14, y-16, 7, 8, 0, 0, Math.PI*2);
+            ctx.fillStyle = "#0f172f";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(x-14+lookX, y-16+lookY, 3.5, 4, 0, 0, Math.PI*2);
+            ctx.fillStyle = "#3c78ff";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x-14+lookX+1, y-17+lookY, 1.2, 0, Math.PI*2);
+            ctx.fillStyle = "white";
+            ctx.fill();
+            // 右眼
+            ctx.beginPath();
+            ctx.ellipse(x+14, y-16, 7, 8, 0, 0, Math.PI*2);
+            ctx.fillStyle = "#0f172f";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(x+14+lookX, y-16+lookY, 3.5, 4, 0, 0, Math.PI*2);
+            ctx.fillStyle = "#3c78ff";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x+14+lookX+1, y-17+lookY, 1.2, 0, Math.PI*2);
+            ctx.fillStyle = "white";
+            ctx.fill();
+            // 伤疤（从右侧鼻翼延伸）
+            ctx.beginPath();
+            ctx.moveTo(x+5, y-4);
+            ctx.lineTo(x+18, y+2);
+            ctx.lineTo(x+12, y+4);
+            ctx.fillStyle = "#733c3a";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(x+5, y-4);
+            ctx.lineTo(x+18, y+2);
+            ctx.lineWidth = 1.8;
+            ctx.strokeStyle = "#cc8b6e";
+            ctx.stroke();
+            // 眼下对称两颗痣
+            ctx.fillStyle = "#2e241f";
+            ctx.beginPath();
+            ctx.arc(x-10, y-4, 1.2, 0, Math.PI*2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x+10, y-4, 1.2, 0, Math.PI*2);
+            ctx.fill();
+            // 嘴巴微微弧度（呆萌）
+            ctx.beginPath();
+            ctx.arc(x, y-2, 10, 0.05, Math.PI - 0.05);
+            ctx.strokeStyle = "#9c7c6a";
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+            // 狼尾 (动态摆动)
+            let tailOffset = Math.sin(tailWave) * 0.6;
+            ctx.beginPath();
+            ctx.moveTo(x-30, y+30);
+            ctx.quadraticCurveTo(x-45+tailOffset*6, y+10+tailOffset*4, x-68+tailOffset*8, y+28+tailOffset*3);
+            ctx.lineTo(x-56, y+36);
+            ctx.fillStyle = "#2b2a2e";
+            ctx.fill();
+            // 简单毛绒感
+            ctx.fillStyle = "#3d3c42";
+            ctx.beginPath();
+            ctx.ellipse(x-48+tailOffset*3, y+28+tailOffset*2, 12, 8, -0.3, 0, Math.PI*2);
+            ctx.fill();
+            
+            // 耳朵微微抖动特效
+            if(earMove > 0) {
+                ctx.beginPath();
+                ctx.moveTo(x-24, y-46);
+                ctx.lineTo(x-14, y-56);
+                ctx.lineTo(x-8, y-44);
+                ctx.fillStyle = "#e0a56b30";
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+        
+        // 绘制凌九渊 (魔龙/恶魔角 + 蛇形棘刺尾)
+        function drawDemon(x, y, eyeOffsetX, eyeOffsetY, tailAngle, wingGlow) {
+            ctx.save();
+            // 身体修长
+            ctx.beginPath();
+            ctx.ellipse(x, y+10, 44, 52, 0, 0, Math.PI*2);
+            ctx.fillStyle = "#1e1b26";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(x+4, y+24, 20, 22, 0, 0, Math.PI*2);
+            ctx.fillStyle = "#13101c";
+            ctx.fill();
+            // 头部
+            ctx.beginPath();
+            ctx.ellipse(x, y-14, 40, 44, 0, 0, Math.PI*2);
+            ctx.fillStyle = "#211e2c";
+            ctx.fill();
+            // 恶魔角 (漆黑弯角)
+            ctx.fillStyle = "#11101a";
+            ctx.shadowBlur = 2;
+            ctx.beginPath();
+            ctx.moveTo(x-24, y-42);
+            ctx.quadraticCurveTo(x-34, y-66, x-20, y-72);
+            ctx.lineTo(x-12, y-52);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(x+24, y-42);
+            ctx.quadraticCurveTo(x+34, y-66, x+20, y-72);
+            ctx.lineTo(x+12, y-52);
+            ctx.fill();
+            ctx.fillStyle = "#4a3f5e";
+            ctx.beginPath();
+            ctx.moveTo(x-21, y-44);
+            ctx.quadraticCurveTo(x-28, y-58, x-19, y-60);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(x+21, y-44);
+            ctx.quadraticCurveTo(x+28, y-58, x+19, y-60);
+            ctx.fill();
+            // 眼睛 (红瞳 跟随)
+            let lookX = (eyeOffsetX - x) * 0.07;
+            let lookY = (eyeOffsetY - (y-14)) * 0.07;
+            lookX = Math.min(6, Math.max(-6, lookX));
+            lookY = Math.min(5, Math.max(-5, lookY));
+            ctx.beginPath();
+            ctx.ellipse(x-16, y-18, 7, 8.5, 0, 0, Math.PI*2);
+            ctx.fillStyle = "#2c0f1a";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(x-16+lookX, y-18+lookY, 3.8, 4.2, 0, 0, Math.PI*2);
+            ctx.fillStyle = "#dd3b5a";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x-16+lookX+0.8, y-19+lookY, 1.2, 0, Math.PI*2);
+            ctx.fillStyle = "#ffe3e3";
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.ellipse(x+16, y-18, 7, 8.5, 0, 0, Math.PI*2);
+            ctx.fillStyle = "#2c0f1a";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(x+16+lookX, y-18+lookY, 3.8, 4.2, 0, 0, Math.PI*2);
+            ctx.fillStyle = "#dd3b5a";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x+16+lookX+0.8, y-19+lookY, 1.2, 0, Math.PI*2);
+            ctx.fillStyle = "#ffe3e3";
+            ctx.fill();
+            // 泪痣 (右眼尾)
+            ctx.fillStyle = "#231010";
+            ctx.beginPath();
+            ctx.arc(x+22, y-17, 1.2, 0, Math.PI*2);
+            ctx.fill();
+            // 颈侧蛇形纹身 (简单抽象)
+            ctx.beginPath();
+            ctx.moveTo(x-8, y-5);
+            ctx.quadraticCurveTo(x-2, y+3, x+2, y-2);
+            ctx.quadraticCurveTo(x+6, y-7, x+12, y-1);
+            ctx.lineWidth = 2.2;
+            ctx.strokeStyle = "#6d5f7a";
+            ctx.stroke();
+            for(let i=0;i<3;i++) ctx.fillRect(x-4+i*3, y-4, 1, 1);
+            // 嘴角散漫笑意
+            ctx.beginPath();
+            ctx.arc(x, y-2, 12, 0.1, Math.PI - 0.2);
+            ctx.strokeStyle = "#b78f77";
+            ctx.stroke();
+            // 耳钉装饰
+            ctx.fillStyle = "#bcc5d9";
+            ctx.beginPath();
+            ctx.arc(x-26, y-28, 2, 0, Math.PI*2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x+26, y-28, 2, 0, Math.PI*2);
+            ctx.fill();
+            // 恶魔之尾: 缠绕感棘刺 根据tailAngle偏移并“调情”似的贴近德莱尔方向
+            let tailBend = Math.sin(tailAngle) * 12;
+            let targetX = x - 40 + tailBend*0.8;
+            let targetY = y + 28 + Math.cos(tailAngle*1.3)*6;
+            ctx.beginPath();
+            ctx.moveTo(x-12, y+38);
+            ctx.quadraticCurveTo(x-28+tailBend*0.5, y+26+tailBend*0.3, targetX, targetY);
+            ctx.lineTo(targetX-6, targetY+6);
+            ctx.fillStyle = "#1f1c2b";
+            ctx.fill();
+            // 鳞刺效果
+            for(let i=0;i<4;i++) {
+                let spikeX = targetX - 5 + i*2;
+                let spikeY = targetY + i*1.5 - 2;
+                ctx.beginPath();
+                ctx.moveTo(spikeX, spikeY);
+                ctx.lineTo(spikeX-3, spikeY-6);
+                ctx.lineTo(spikeX+3, spikeY-4);
+                ctx.fillStyle = "#463f5e";
+                ctx.fill();
+            }
+            // 微微红光围绕 (魔力)
+            if(wingGlow>0.5){
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = "#ff3366";
+                ctx.beginPath();
+                ctx.ellipse(x, y-8, 48, 50, 0, 0, Math.PI*2);
+                ctx.fillStyle = "#ff336610";
+                ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+            ctx.restore();
+        }
+        
+        // 主绘制
+        let wolfPos = { x: 300, y: 260 };
+        let demonPos = { x: 600, y: 260 };
+        
+        function drawScene() {
+            if(!ctx) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // 暗纹
+            ctx.fillStyle = "#050a1430";
+            for(let i=0;i<30;i++) {
+                ctx.beginPath();
+                ctx.arc(100+ i*70, 400+Math.sin(i)*20, 1,0,Math.PI*2);
+                ctx.fill();
+            }
+            // 月光/星光
+            ctx.fillStyle = "#fffbe3";
+            for(let i=0;i<50;i++) {
+                if(i%2===0) continue;
+                ctx.globalAlpha = 0.4+Math.sin(frame*0.02+i)*0.2;
+                ctx.beginPath();
+                ctx.arc(50+(i*23)%850, 40+(i*13)%460, 1.5,0,Math.PI*2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            // 画草地氛围
+            ctx.fillStyle = "#1e352b30";
+            ctx.fillRect(0, 400, 900, 100);
+            // 绘制角色
+            drawWolf(wolfPos.x, wolfPos.y, mouseX, mouseY, wolfTailAngle+frame*0.02, Math.sin(frame*0.15)*0.8);
+            drawDemon(demonPos.x, demonPos.y, mouseX, mouseY, demonTailAngle+frame*0.03, Math.sin(frame*0.1)*0.5+0.3);
+            
+            // 画爱心粒子
+            for(let p of heartParticles) {
+                drawHeart(ctx, p.x, p.y, p.size, p.alpha);
+            }
+            // 额外画一些漂浮心形背景
+            if(frame%30===0 && Math.random()<0.2) {
+                addHeartParticle(wolfPos.x+20, wolfPos.y-10);
+                addHeartParticle(demonPos.x-20, demonPos.y-10);
+            }
+            // 动态小互动: 尾巴似有似无靠近，并在特定帧触发连心
+            let distX = demonPos.x - wolfPos.x;
+            if(distX<310 && Math.sin(frame*0.1)>0.8){
+                ctx.beginPath();
+                ctx.moveTo(wolfPos.x-25, wolfPos.y+28);
+                ctx.quadraticCurveTo(wolfPos.x+5, wolfPos.y+45, demonPos.x-20, demonPos.y+30);
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = "#ffa5c0aa";
+                ctx.setLineDash([5,8]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+            // 如果鼠标靠近中间，触发额外互动感
+        }
+        
+        // 动画循环
+        let animFrame;
+        function animate() {
+            frame++;
+            wolfTailAngle = Math.sin(frame * 0.12) * 0.8;
+            demonTailAngle = Math.sin(frame * 0.11 + 1.2) * 0.9 + 0.3;
+            updateParticles();
+            drawScene();
+            animFrame = requestAnimationFrame(animate);
+        }
+        
+        // ---- 交互: 鼠标移动跟踪 ----
+        function getMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            let clientX, clientY;
+            if(e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            let canvasX = (clientX - rect.left) * scaleX;
+            let canvasY = (clientY - rect.top) * scaleY;
+            canvasX = Math.min(canvas.width, Math.max(0, canvasX));
+            canvasY = Math.min(canvas.height, Math.max(0, canvasY));
+            return { mx: canvasX, my: canvasY };
+        }
+        
+        function handleMouseMove(e) {
+            const {mx, my} = getMousePos(e);
+            mouseX = mx;
+            mouseY = my;
+        }
+        
+        function handleClick(e) {
+            const {mx, my} = getMousePos(e);
+            // 出现爱心炸裂
+            addHeartParticle(mx, my);
+            addHeartParticle(wolfPos.x+10, wolfPos.y-10);
+            addHeartParticle(demonPos.x-10, demonPos.y-10);
+            showRandomDialogue();
+            // 额外产生尾巴缠绕动画感
+            demonTailAngle += 1.8;
+            wolfTailAngle += 0.9;
+            // 每次点击弹出心形特效
+            for(let i=0;i<12;i++) {
+                setTimeout(()=>{
+                    addHeartParticle(wolfPos.x-10+Math.random()*60, wolfPos.y-20+Math.random()*40);
+                    addHeartParticle(demonPos.x-30+Math.random()*60, demonPos.y-15+Math.random()*45);
+                }, i*20);
+            }
+        }
+        
+        function handleTouchMove(e) {
+            e.preventDefault();
+            if(e.touches.length) handleMouseMove(e);
+        }
+        
+        function bindEvents() {
+            canvas.addEventListener('mousemove', handleMouseMove);
+            canvas.addEventListener('click', handleClick);
+            canvas.addEventListener('touchmove', handleTouchMove, {passive:false});
+            canvas.addEventListener('touchstart', (e)=>{
+                e.preventDefault();
+                const touch = e.touches[0];
+                const fakeEvent = { clientX: touch.clientX, clientY: touch.clientY };
+                handleMouseMove(fakeEvent);
+                handleClick(fakeEvent);
+            });
+            canvas.addEventListener('touchend', (e)=> {});
+        }
+        
+        // 初始化随机对话首条
+        function initDialogue() {
+            currentLine = "✨ 狼王与魔龙的日常 ✨  点击画面看互动~";
+            document.getElementById('dialogueText').innerText = currentLine;
+        }
+        
+        // 让眼睛稍微默认看着对方
+        function initDefaultLook() {
+            mouseX = (wolfPos.x + demonPos.x)/2;
+            mouseY = (wolfPos.y + demonPos.y)/2;
+        }
+        
+        bindEvents();
+        initDefaultLook();
+        initDialogue();
+        animate();
+        
+        // 每隔18秒自动增加一句随机对话
+        setInterval(()=>{
+            showRandomDialogue();
+        }, 16000);
+    })();
+</script>
+</body>
+</html>
+
